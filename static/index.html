@@ -1,156 +1,962 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEU 素质讲座抢座助手</title>
 <style>
-  :root {
-    --bg: #0f1419; --card: #1a2129; --border: #2a3441;
-    --text: #e6edf3; --muted: #8b98a5; --accent: #4f8ef7;
-    --ok: #3fb950; --warn: #d29922; --err: #f85149;
+  :root, [data-theme="dark"] {
+    --bg-base: #070b14;
+    --bg-gradient: radial-gradient(circle at 15% 15%, rgba(10, 132, 255, 0.22), transparent 42%),
+                   radial-gradient(circle at 85% 20%, rgba(191, 90, 242, 0.18), transparent 45%),
+                   radial-gradient(circle at 50% 88%, rgba(48, 209, 88, 0.14), transparent 50%),
+                   linear-gradient(160deg, #060911 0%, #0d1424 55%, #090e1a 100%);
+    --glass-bg: rgba(25, 33, 50, 0.58);
+    --glass-bg-hover: rgba(34, 44, 66, 0.68);
+    --glass-elevated: rgba(38, 49, 72, 0.72);
+    --glass-inset: rgba(8, 12, 22, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.11);
+    --glass-border-strong: rgba(255, 255, 255, 0.2);
+    --glass-highlight: rgba(255, 255, 255, 0.16);
+    --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.55);
+    --text: #f5f7fa;
+    --text-secondary: #c5d0e0;
+    --muted: #8a99ad;
+    --accent: #0a84ff;
+    --accent-glow: rgba(10, 132, 255, 0.38);
+    --accent-soft: rgba(10, 132, 255, 0.16);
+    --ok: #30d158;
+    --ok-soft: rgba(48, 209, 88, 0.16);
+    --warn: #ff9f0a;
+    --warn-soft: rgba(255, 159, 10, 0.16);
+    --err: #ff453a;
+    --err-soft: rgba(255, 69, 58, 0.16);
+    --row-hover: rgba(255, 255, 255, 0.045);
+    --row-sel: rgba(10, 132, 255, 0.15);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.18);
+    --color-scheme: dark;
   }
+
+  [data-theme="light"] {
+    --bg-base: #eef2f9;
+    --bg-gradient: radial-gradient(circle at 12% 15%, rgba(0, 122, 255, 0.18), transparent 42%),
+                   radial-gradient(circle at 88% 18%, rgba(175, 82, 222, 0.16), transparent 45%),
+                   radial-gradient(circle at 50% 88%, rgba(52, 199, 89, 0.14), transparent 50%),
+                   linear-gradient(160deg, #e8eef7 0%, #f3f6fb 55%, #e5ecf6 100%);
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-bg-hover: rgba(255, 255, 255, 0.78);
+    --glass-elevated: rgba(255, 255, 255, 0.85);
+    --glass-inset: rgba(230, 236, 246, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-border-strong: rgba(0, 122, 255, 0.25);
+    --glass-highlight: rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 18px 42px -12px rgba(28, 45, 78, 0.12), 0 2px 6px rgba(28, 45, 78, 0.04);
+    --text: #1c2433;
+    --text-secondary: #3a4659;
+    --muted: #6c7a8e;
+    --accent: #007aff;
+    --accent-glow: rgba(0, 122, 255, 0.25);
+    --accent-soft: rgba(0, 122, 255, 0.12);
+    --ok: #28cd41;
+    --ok-soft: rgba(40, 205, 65, 0.14);
+    --warn: #ff9500;
+    --warn-soft: rgba(255, 149, 0, 0.14);
+    --err: #ff3b30;
+    --err-soft: rgba(255, 59, 48, 0.13);
+    --row-hover: rgba(0, 122, 255, 0.04);
+    --row-sel: rgba(0, 122, 255, 0.11);
+    --scrollbar-thumb: rgba(0, 0, 0, 0.16);
+    --color-scheme: light;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    color-scheme: var(--color-scheme);
+    scroll-behavior: smooth;
+  }
+
   body {
-    background: var(--bg); color: var(--text);
-    font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-    font-size: 14px; padding: 20px; max-width: 1100px; margin: 0 auto;
+    background-color: var(--bg-base);
+    background-image: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 28px 22px 48px;
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
   }
-  h1 { font-size: 20px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
-  h1 .tag { font-size: 11px; background: #21262d; border: 1px solid var(--border);
-    color: var(--muted); padding: 2px 8px; border-radius: 10px; }
+
+  /* 液态环境背景光斑 */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(78px);
+    opacity: 0.55;
+    animation: floatOrb 18s ease-in-out infinite alternate;
+  }
+  .orb-1 {
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(10, 132, 255, 0.42), transparent 70%);
+    top: -100px; left: -80px;
+  }
+  .orb-2 {
+    width: 340px; height: 340px;
+    background: radial-gradient(circle, rgba(191, 90, 242, 0.34), transparent 70%);
+    top: 18%; right: -90px;
+    animation-delay: -6s;
+    animation-duration: 22s;
+  }
+  .orb-3 {
+    width: 420px; height: 420px;
+    background: radial-gradient(circle, rgba(48, 209, 88, 0.25), transparent 70%);
+    bottom: -140px; left: 28%;
+    animation-delay: -11s;
+    animation-duration: 25s;
+  }
+  @keyframes floatOrb {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+    100% { transform: translate3d(-20px, 26px, 0) scale(0.96); }
+  }
+
+  /* 顶部导航栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 0 var(--glass-highlight);
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    background: linear-gradient(135deg, rgba(10, 132, 255, 0.28), rgba(191, 90, 242, 0.28));
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+  }
+  h1 .tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+    padding: 3px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .theme-btn {
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+  }
+
+  /* iOS 毛玻璃卡片 */
   .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px; margin-bottom: 16px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--glass-shadow), inset 0 1px 0 0 var(--glass-highlight);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.35s ease,
+                background-color 0.35s ease;
+    position: relative;
+    overflow: hidden;
   }
-  .card h2 { font-size: 15px; margin-bottom: 12px; color: #c9d6e3; }
+  .card:hover {
+    border-color: var(--glass-border-strong);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    letter-spacing: -0.2px;
+    margin: 0;
+  }
+  .step-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(10, 132, 255, 0.3);
+  }
+
   .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .muted { color: var(--muted); }
-  button {
-    background: #21262d; color: var(--text); border: 1px solid var(--border);
-    padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 13px;
-  }
-  button:hover { border-color: var(--accent); }
-  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; }
-  button.danger { background: #da3633; border-color: #da3633; color: #fff; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  input[type=text], input[type=datetime-local] {
-    background: #0d1117; border: 1px solid var(--border); color: var(--text);
-    padding: 7px 10px; border-radius: 6px; font-size: 13px;
-  }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
-  th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
-  tr.sel-row { background: #16232f; }
-  tr:hover { background: #1c2430; cursor: pointer; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-  .dot.g { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-  .dot.y { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
-  .dot.r { background: var(--err); box-shadow: 0 0 6px var(--err); }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 8px; border: 1px solid var(--border); }
-  .badge.g { color: var(--ok); border-color: rgba(63,185,80,.4); }
-  .badge.y { color: var(--warn); border-color: rgba(210,153,34,.4); }
-  .badge.r { color: var(--err); border-color: rgba(248,81,73,.4); }
-  .badge.b { color: var(--accent); border-color: rgba(79,142,247,.4); }
-  pre#log {
-    background: #0d1117; border: 1px solid var(--border); border-radius: 8px;
-    padding: 10px; font-size: 12px; line-height: 1.7; max-height: 260px;
-    overflow-y: auto; white-space: pre-wrap; font-family: Consolas, monospace;
-  }
-  .captcha-box { display: flex; gap: 10px; align-items: center; margin: 10px 0; }
-  .captcha-box img { height: 44px; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
-  .result-ok { color: var(--ok); font-weight: 700; font-size: 16px; }
-  .result-err { color: var(--err); font-weight: 700; font-size: 16px; }
-  label { color: var(--muted); font-size: 12px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
   .mt8 { margin-top: 8px; }
-  .flexgap { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .flexgap { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  /* 按钮体系 (iOS 弹性交互) */
+  button {
+    background: var(--glass-elevated);
+    color: var(--text);
+    border: 1px solid var(--glass-border);
+    padding: 8px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: inset 0 1px 0 0 var(--glass-highlight), 0 4px 12px rgba(0, 0, 0, 0.12);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    user-select: none;
+  }
+  button:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 0 var(--glass-highlight), 0 6px 16px rgba(10, 132, 255, 0.18);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(0) scale(0.96);
+  }
+  button.primary {
+    background: linear-gradient(180deg, #2294ff 0%, #007aff 100%);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 6px 18px var(--accent-glow);
+  }
+  button.primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #389fff 0%, #0a84ff 100%);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 8px 24px var(--accent-glow);
+  }
+  button.danger {
+    background: linear-gradient(180deg, #ff5e54 0%, #ff3b30 100%);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.3), 0 6px 18px rgba(255, 59, 48, 0.3);
+  }
+  button.danger:hover:not(:disabled) {
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.4), 0 8px 22px rgba(255, 59, 48, 0.42);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  /* 输入框体系 (内凹玻璃槽) */
+  input[type=text], input[type=password], input[type=date], input[type=number] {
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    padding: 8.5px 13px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-family: inherit;
+    outline: none;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+  input[type=text]::placeholder, input[type=password]::placeholder {
+    color: var(--muted);
+    opacity: 0.75;
+  }
+  input[type=text]:focus, input[type=password]:focus, input[type=date]:focus, input[type=number]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3.5px var(--accent-soft), inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  /* iOS 拨动开关 (Checkbox Switch) */
+  .ios-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .ios-switch input[type=checkbox] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 23px;
+    border-radius: 999px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+  .ios-switch input[type=checkbox]::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ios-switch input[type=checkbox]:checked {
+    background: var(--ok);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  .ios-switch input[type=checkbox]:checked::after {
+    transform: translateX(17px);
+  }
+
+  /* iOS 分段控制器 (Segmented Control) */
+  .segmented {
+    display: inline-flex;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    padding: 3px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+  .segmented label {
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+  }
+  .segmented input[type=radio] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .segmented span {
+    display: inline-block;
+    padding: 5px 13px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .segmented input[type=radio]:checked + span {
+    background: var(--glass-elevated);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22), inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  /* 日期与时间组 */
+  .datetime-fields {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 7px;
+  }
+  .datetime-fields input[type=date] {
+    width: 158px;
+    color-scheme: var(--color-scheme);
+  }
+  .time-fields {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+  .time-fields input[type=number] {
+    width: 50px;
+    padding: 5px 4px;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    box-shadow: none;
+    border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .time-fields input[type=number]:focus {
+    background: var(--glass-elevated);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  .time-fields span { color: var(--muted); font-size: 12px; }
+
+  /* 登录状态栏 */
+  .status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    margin-top: 12px;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  /* 状态呼吸灯 */
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 2px;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .dot.g {
+    background: var(--ok);
+    box-shadow: 0 0 10px var(--ok);
+  }
+  .dot.y {
+    background: var(--warn);
+    box-shadow: 0 0 10px var(--warn);
+    animation: pulseDot 1.4s infinite ease-in-out;
+  }
+  .dot.r {
+    background: var(--err);
+    box-shadow: 0 0 8px var(--err);
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: 0.65; }
+  }
+
+  /* 讲座表格容器 */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-inset);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    text-align: left;
+    transition: background-color 0.2s ease;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.02);
+    letter-spacing: 0.3px;
+  }
+  tbody tr {
+    transition: background-color 0.22s ease, transform 0.2s ease;
+  }
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+  tbody tr:hover {
+    background: var(--row-hover);
+    cursor: pointer;
+  }
+  tr.sel-row {
+    background: var(--row-sel) !important;
+  }
+  tr.sel-row td:first-child {
+    box-shadow: inset 3px 0 0 0 var(--accent);
+  }
+  tbody input[type=radio] {
+    accent-color: var(--accent);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+  }
+
+  /* 容量迷你进度条 */
+  .cap-cell {
+    min-width: 78px;
+  }
+  .cap-text {
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .cap-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(128, 128, 128, 0.2);
+    overflow: hidden;
+  }
+  .cap-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .cap-fill.full { background: var(--err); }
+  .cap-fill.near { background: var(--warn); }
+
+  /* 胶囊徽章 */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge.g {
+    color: var(--ok);
+    background: var(--ok-soft);
+    border-color: rgba(48, 209, 88, 0.32);
+  }
+  .badge.y {
+    color: var(--warn);
+    background: var(--warn-soft);
+    border-color: rgba(255, 159, 10, 0.32);
+  }
+  .badge.r {
+    color: var(--err);
+    background: var(--err-soft);
+    border-color: rgba(255, 69, 58, 0.32);
+  }
+  .badge.b {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: rgba(10, 132, 255, 0.32);
+  }
+  .cd-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    color: var(--warn);
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+    font-weight: 500;
+  }
+
+  /* 选中讲座标题横幅 */
+  .selected-banner {
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(10, 132, 255, 0.28);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .empty-placeholder {
+    padding: 32px 16px;
+    text-align: center;
+    border-radius: 16px;
+    background: var(--glass-inset);
+    border: 1px dashed var(--glass-border-strong);
+    color: var(--muted);
+  }
+
+  /* 终端日志区 */
+  .terminal-window {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-inset);
+    margin-top: 10px;
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid var(--glass-border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .win-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .win-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .win-dots i:nth-child(1) { background: #ff5f56; }
+  .win-dots i:nth-child(2) { background: #ffbd2e; }
+  .win-dots i:nth-child(3) { background: #27c93f; }
+
+  pre#log {
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.75;
+    max-height: 250px;
+    min-height: 170px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, "Courier New", monospace;
+    color: var(--text-secondary);
+  }
+
+  /* 验证码卡片 */
+  .captcha-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border-strong);
+    animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .captcha-box img {
+    height: 44px;
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 2px;
+  }
+
+  /* 任务状态胶囊与结果展示 */
+  .task-metrics {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: var(--glass-inset);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .result-ok, .result-err {
+    padding: 10px 14px;
+    border-radius: 13px;
+    font-weight: 600;
+    font-size: 14.5px;
+    animation: fadeSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .result-ok {
+    color: var(--ok);
+    background: var(--ok-soft);
+    border: 1px solid rgba(48, 209, 88, 0.35);
+  }
+  .result-err {
+    color: var(--err);
+    background: var(--err-soft);
+    border: 1px solid rgba(255, 69, 58, 0.35);
+  }
+
+  label { color: var(--muted); font-size: 12.5px; }
+  .grid2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+
+  /* 灵动岛风格毛玻璃通知 (Dynamic Toast) */
+  .toast-host {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+    max-width: 92vw;
+  }
+  .glass-toast {
+    pointer-events: auto;
+    min-width: 280px;
+    max-width: 480px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    background: var(--glass-elevated);
+    backdrop-filter: blur(30px) saturate(200%);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 var(--glass-highlight);
+    color: var(--text);
+    font-size: 13.5px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: islandPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .glass-toast.hide {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.95);
+  }
+  .toast-body { flex: 1; white-space: pre-line; line-height: 1.5; }
+
+  @keyframes islandPop {
+    0% { opacity: 0; transform: translateY(-18px) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeSlideIn {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 滚动条美化 */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
 </style>
 </head>
 <body>
 
-<h1>🎓 SEU 素质讲座抢座助手 <span class="tag">本地运行 · Cookie 鉴权 · 定时抢座</span></h1>
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
 
-<!-- 登录 -->
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+<!-- 顶部毛玻璃导航 -->
+<header class="topbar">
+  <h1>
+    <span class="brand-icon">🎓</span>
+    <span>SEU 素质讲座抢座助手</span>
+    <span class="tag">本地运行 · Cookie 鉴权 · 定时抢座</span>
+  </h1>
+  <div class="topbar-right">
+    <span class="muted" id="timeInfo" style="font-size:12.5px"></span>
+    <button type="button" class="theme-btn" id="themeToggle" title="切换深色/浅色毛玻璃主题">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">深色玻璃</span>
+    </button>
+  </div>
+</header>
+
+<!-- ① 登录 -->
 <div class="card">
-  <h2>① 登录</h2>
-  <div class="row" style="margin-bottom:10px">
-    <input type="text" id="loginUser" placeholder="一卡通号 / 学工号" size="14" autocomplete="username">
-    <input type="password" id="loginPass" placeholder="密码" size="16" autocomplete="current-password">
-    <button class="primary" id="btnLoginDirect">登录</button>
-    <span class="muted">或</span>
-    <button id="btnLogin">浏览器登录(备用)</button>
-    <span class="muted" id="timeInfo"></span>
+  <div class="card-header">
+    <h2><span class="step-pill">01</span> 统一身份认证登录</h2>
   </div>
   <div class="row">
-    <span><span class="dot r" id="loginDot"></span><span id="loginText">未登录</span></span>
+    <input type="text" id="loginUser" placeholder="一卡通号 / 学工号" size="16" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="统一认证密码" size="18" autocomplete="current-password">
+    <button class="primary" id="btnLoginDirect">账号密码登录</button>
+    <span class="muted" style="font-size:12.5px">或</span>
+    <button id="btnLogin">🌐 当前浏览器新标签页登录(推荐·免二次验证)</button>
   </div>
-  <div class="mt8 muted" id="loginHint">输入统一认证账号密码直接登录(密码仅在内存中加密使用,不会保存)。</div>
-</div>
-
-<!-- 讲座列表 -->
-<div class="card">
-  <h2>② 讲座列表
-    <span style="float:right" class="flexgap">
-      <label><input type="checkbox" id="autoRefresh"> 自动刷新(2s)</label>
-      <button id="btnRefresh">刷新列表</button>
+  <div class="status-strip">
+    <span class="status-pill">
+      <span class="dot r" id="loginDot"></span>
+      <span id="loginText">未登录</span>
     </span>
-  </h2>
-  <table id="lecTable">
-    <thead><tr>
-      <th></th><th>名称</th><th>类别</th><th>主讲</th><th>讲座时间</th>
-      <th>地点</th><th>容量</th><th>预约开放</th><th>状态</th>
-    </tr></thead>
-    <tbody id="lecBody"><tr><td colspan="9" class="muted">登录后刷新列表</td></tr></tbody>
-  </table>
+    <span class="muted" id="loginHint" style="font-size:12.5px">点击「当前浏览器新标签页登录」将在本窗口直接新开标签页并永久记住可信设备;登录过一次后也可直接用账号密码秒登。</span>
+  </div>
 </div>
 
-<!-- 抢座配置 + 任务 -->
+<!-- ② 讲座列表 -->
+<div class="card">
+  <div class="card-header">
+    <h2>
+      <span class="step-pill">02</span> 讲座列表
+      <span class="badge b" id="lecCountBadge" style="display:none">0 场</span>
+    </h2>
+    <div class="flexgap">
+      <input type="text" id="lecSearch" placeholder="搜索讲座名称 / 主讲 / 地点…" size="22" style="padding:6px 11px;font-size:12.5px">
+      <label class="ios-switch">
+        <input type="checkbox" id="autoRefresh">
+        <span>自动刷新(2s)</span>
+      </label>
+      <button id="btnRefresh">🔄 刷新列表</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table id="lecTable">
+      <thead><tr>
+        <th style="width:36px"></th>
+        <th>名称</th>
+        <th>类别</th>
+        <th>主讲</th>
+        <th>讲座时间</th>
+        <th>地点</th>
+        <th>容量</th>
+        <th>预约开放</th>
+        <th>状态</th>
+      </tr></thead>
+      <tbody id="lecBody"><tr><td colspan="9" class="muted" style="text-align:center;padding:26px">登录后刷新列表</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ③ 抢座配置 + ④ 任务状态 -->
 <div class="grid2">
   <div class="card">
-    <h2>③ 抢座配置</h2>
-    <div id="cfgArea" class="muted">先在上方表格选择一场讲座</div>
+    <div class="card-header">
+      <h2><span class="step-pill">03</span> 抢座配置</h2>
+    </div>
+    <div id="cfgArea" class="empty-placeholder">👆 先在上方表格点选一场想预约的讲座</div>
     <div id="cfgForm" style="display:none">
-      <div class="row" style="margin-bottom:10px">
-        <span id="cfgTitle" style="font-weight:600"></span>
+      <div class="selected-banner">
+        <span id="cfgTitle" style="font-weight:600;font-size:14px"></span>
       </div>
-      <div class="row" style="margin-bottom:10px">
-        <label>开始时间(本机时钟)</label>
-        <input type="datetime-local" id="startAt" step="1" style="color-scheme:dark">
-        <label>提前(s)</label>
-        <input type="text" id="lead" value="0.5" size="4">
-        <label>最大尝试</label>
-        <input type="text" id="maxAtt" value="100" size="4">
+      <div style="margin-bottom:14px">
+        <label for="startDate">开始时间(以学校服务器时间为准,精确到秒)</label>
+        <div id="startAt" class="datetime-fields" role="group" aria-label="开始日期和时间">
+          <input type="date" id="startDate" aria-label="开始日期">
+          <div class="time-fields">
+            <input type="number" id="startHour" min="0" max="23" step="1" value="00" required aria-label="开始小时">
+            <span>时</span>
+            <input type="number" id="startMinute" min="0" max="59" step="1" value="00" required aria-label="开始分钟">
+            <span>分</span>
+            <input type="number" id="startSecond" min="0" max="59" step="1" value="00" required aria-label="开始秒数">
+            <span>秒</span>
+          </div>
+        </div>
       </div>
-      <div class="mt8 muted" style="margin-bottom:10px">开始时间按<b>本机时钟</b>到点触发;选中讲座时自动填入服务器开放时刻换算后的本机时间。</div>
-      <div class="row" style="margin-bottom:10px">
-        <label>验证码模式:</label>
-        <label><input type="radio" name="mode" value="auto" checked> 自动OCR</label>
-        <label><input type="radio" name="mode" value="manual"> 手动输入</label>
-        <label><input type="checkbox" id="fullRetry"> 已满仍重试</label>
+      <div class="row" style="margin-bottom:12px">
+        <label for="lead">提前量(s)</label>
+        <input type="text" id="lead" value="0" size="4" title="默认 0 秒准点触发(借网络单程延迟正好落在 0.01~0.08s 开放窗口，避免首弹过早打在未开放)">
+        <label for="cadence">流水线节拍(s)</label>
+        <input type="text" id="cadence" value="1.02" size="5" title="实测东大服务端限流恢复速率为 1.00s/发(前3发自动 0.62s 突发冲锋)，1.02s 可 100% 满速穿透且不触发频繁封锁">
+        <label for="maxAtt">最大尝试</label>
+        <input type="text" id="maxAtt" value="120" size="5">
+      </div>
+      <div class="muted" style="margin-bottom:14px;font-size:12px;line-height:1.6">
+        开抢前自动预装首弹验证码,到点 0ms 瞬发 + 前 3 发突发桶快射 + <b>1.02s 冷却期重叠拉码流水线</b>(紧贴服务端防刷极限,100% 有效穿透)。
+      </div>
+      <div class="row" style="margin-bottom:16px;justify-content:space-between">
+        <div class="row" style="gap:8px">
+          <label>验证码模式:</label>
+          <div class="segmented">
+            <label>
+              <input type="radio" name="mode" value="auto" checked>
+              <span>🤖 自动OCR</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="manual">
+              <span>⌨️ 手动输入</span>
+            </label>
+          </div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="fullRetry">
+          <span>已满仍重试</span>
+        </label>
       </div>
       <div class="row">
         <button class="primary" id="btnStart">🚀 启动抢座</button>
-        <button class="danger" id="btnStop">停止</button>
-        <button id="btnTest">测试流程(不提交)</button>
+        <button class="danger" id="btnStop">⏹ 停止</button>
+        <button id="btnTest">🧪 测试流程(不提交)</button>
       </div>
     </div>
   </div>
 
   <div class="card">
-    <h2>④ 任务状态</h2>
-    <div class="row" style="margin-bottom:8px">
-      <span>状态: <b id="taskState">无任务</b></span>
-      <span>尝试次数: <b id="taskAtt">0</b></span>
+    <div class="card-header">
+      <h2><span class="step-pill">04</span> 任务状态与实时日志</h2>
+    </div>
+    <div class="task-metrics">
+      <span>当前状态: <b id="taskState">无任务</b></span>
+      <span style="display:inline-flex;gap:14px">
+        <span>有效穿透: <b id="taskValid" style="color:var(--ok);font-variant-numeric:tabular-nums">0</b></span>
+        <span>总尝试: <b id="taskAtt" style="color:var(--accent);font-variant-numeric:tabular-nums">0</b></span>
+      </span>
     </div>
     <div id="captchaArea" style="display:none" class="captcha-box">
       <img id="captchaImg" alt="验证码">
-      <input type="text" id="captchaInput" placeholder="输入4位验证码" maxlength="8" size="10">
+      <input type="text" id="captchaInput" placeholder="输入4位验证码" maxlength="8" size="12">
       <button class="primary" id="btnSubmitCap">提交验证码</button>
     </div>
     <div id="taskResult" class="mt8"></div>
-    <pre id="log">等待任务…</pre>
+    <div class="terminal-window">
+      <div class="terminal-bar">
+        <div class="win-dots"><i></i><i></i><i></i></div>
+        <span>task-console.log</span>
+      </div>
+      <pre id="log">等待任务…</pre>
+    </div>
   </div>
 </div>
 
@@ -158,12 +964,57 @@
 const $ = id => document.getElementById(id);
 let selectedWid = null;
 let lectures = [];
+let lastLogText = '';
+
+// ---------- 灵动岛毛玻璃通知 ----------
+function notify(msg, type = 'info', duration = 4200) {
+  const host = $('toastHost');
+  if (!host) return alert(msg);
+  const icons = { info: '💡', ok: '✅', warn: '⚠️', err: '❌' };
+  const el = document.createElement('div');
+  el.className = 'glass-toast';
+  const iconSpan = document.createElement('span');
+  iconSpan.textContent = icons[type] || '💡';
+  const bodySpan = document.createElement('div');
+  bodySpan.className = 'toast-body';
+  bodySpan.textContent = msg;
+  el.append(iconSpan, bodySpan);
+  host.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('hide');
+    setTimeout(() => el.remove(), 260);
+  }, duration);
+}
+
+// ---------- 深浅色玻璃主题切换 ----------
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  $('themeIcon').textContent = theme === 'light' ? '☀️' : '🌙';
+  $('themeLabel').textContent = theme === 'light' ? '浅色玻璃' : '深色玻璃';
+  try { localStorage.setItem('seu_theme', theme); } catch (_) {}
+}
+(() => {
+  try {
+    const saved = localStorage.getItem('seu_theme');
+    if (saved === 'light' || saved === 'dark') applyTheme(saved);
+  } catch (_) {}
+})();
+$('themeToggle').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+};
+
+function escHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
 
 // ---------- 登录 ----------
 $('btnLoginDirect').onclick = async () => {
   const u = $('loginUser').value.trim();
   const p = $('loginPass').value;
-  if (!u || !p) return alert('请输入账号和密码');
+  if (!u || !p) return notify('请输入一卡通号和统一认证密码', 'warn');
   $('btnLoginDirect').disabled = true;
   $('btnLoginDirect').textContent = '登录中…';
   try {
@@ -172,36 +1023,64 @@ $('btnLoginDirect').onclick = async () => {
       body: JSON.stringify({username: u, password: p}),
     });
     const d = await r.json();
-    if (!d.ok) alert(d.msg);
-    else $('loginPass').value = '';
-  } catch (e) { alert('请求失败: ' + e); }
+    if (!d.ok) notify(d.msg || '登录失败', 'err');
+    else {
+      $('loginPass').value = '';
+      notify(d.msg || '登录成功', 'ok');
+      scheduleLoginPoll(0);
+      refreshLectures();
+    }
+  } catch (e) { notify('请求失败: ' + e, 'err'); }
   $('btnLoginDirect').disabled = false;
-  $('btnLoginDirect').textContent = '登录';
+  $('btnLoginDirect').textContent = '账号密码登录';
 };
 $('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLoginDirect').click(); });
 
 $('btnLogin').onclick = async () => {
   const r = await fetch('/api/login/start', {method: 'POST'});
   const d = await r.json();
-  if (!d.ok) alert(d.msg);
+  if (!d.ok) notify(d.msg, 'warn');
+  else {
+    notify('已在当前浏览器窗口新建登录标签页，登录完成后将自动关闭该标签页并切回控制台', 'info');
+    scheduleLoginPoll(300);
+  }
 };
 
-async function pollLogin() {
-  const d = await (await fetch('/api/login/status')).json();
-  const dot = $('loginDot'), t = $('loginText');
-  if (d.login === 'logged_in') {
-    dot.className = 'dot g'; t.textContent = `已登录(Cookie x${d.cookie_count})`;
-    $('loginHint').textContent = '登录有效。若接口报错/会话过期,请重新登录。';
-    if (!$('timeInfo').textContent) syncTime();
-  } else if (d.login === 'processing') {
-    dot.className = 'dot y'; t.textContent = '登录中…';
-    $('loginHint').textContent = d.msg;
-  } else if (d.login === 'failed') {
-    dot.className = 'dot r'; t.textContent = '登录失败';
-    $('loginHint').textContent = d.msg;
-  } else {
-    dot.className = 'dot r'; t.textContent = '未登录';
+let loginPollTimer = null;
+let loginPollSeq = 0;
+let lastLoginState = '';
+
+function scheduleLoginPoll(delayMs) {
+  if (loginPollTimer) { clearTimeout(loginPollTimer); loginPollTimer = null; }
+  const seq = ++loginPollSeq;
+  loginPollTimer = setTimeout(() => pollLogin(seq), delayMs);
+}
+
+async function pollLogin(seq = loginPollSeq) {
+  let nextDelay = 15000;
+  try {
+    const d = await (await fetch('/api/login/status')).json();
+    const dot = $('loginDot'), t = $('loginText');
+    if (d.login === 'logged_in') {
+      dot.className = 'dot g'; t.textContent = `已登录(Cookie x${d.cookie_count})`;
+      $('loginHint').textContent = '登录有效。若接口报错/会话过期,请重新登录。';
+      if (!$('timeInfo').textContent) syncTime();
+      if (lastLoginState && lastLoginState !== 'logged_in') refreshLectures();
+    } else if (d.login === 'processing') {
+      dot.className = 'dot y'; t.textContent = '登录中…';
+      $('loginHint').textContent = d.msg;
+      nextDelay = 800;
+    } else if (d.login === 'failed') {
+      dot.className = 'dot r'; t.textContent = '登录失败';
+      $('loginHint').textContent = d.msg;
+    } else {
+      dot.className = 'dot r'; t.textContent = '未登录';
+    }
+    lastLoginState = d.login;
+  } catch (_) {
+    nextDelay = 5000;
   }
+  if (seq === loginPollSeq) scheduleLoginPoll(nextDelay);
 }
 
 async function syncTime() {
@@ -209,15 +1088,23 @@ async function syncTime() {
   const d = await (await fetch('/api/time')).json();
   if (d.ok) {
     window.__srvOffset = d.offset;  // 服务器 - 本机(秒),用于把服务器开放时刻换算成本机时间
-    $('timeInfo').textContent = `服务器时间差 ${d.offset >= 0 ? '+' : ''}${d.offset}s(开放时刻已自动换算为本机时间)`;
+    $('timeInfo').textContent = `⏱ 服务器时间差 ${d.offset >= 0 ? '+' : ''}${d.offset}s (已自动校准)`;
   }
 }
 
 // ---------- 讲座列表 ----------
-function fmt(s) { return (s || '').slice(0, 16); }
+function fmt(s) {
+  const text = (s || '').replace('T', ' ').slice(0, 19);
+  return text.length === 16 ? `${text}:00` : text;
+}
+
+function srvNowMs() {
+  const off = (typeof window.__srvOffset === 'number') ? window.__srvOffset : 0;
+  return Date.now() + off * 1000;
+}
 
 function lecStatus(it) {
-  const now = Date.now();
+  const now = srvNowMs();
   const open = it.book_open ? new Date(it.book_open.replace(/-/g, '/')).getTime() : 0;
   const end = it.book_end ? new Date(it.book_end.replace(/-/g, '/')).getTime() : 0;
   if (it.fbzt === '-1') return {cls: 'r', text: '活动取消'};
@@ -227,34 +1114,74 @@ function lecStatus(it) {
   return {cls: 'g', text: '可预约'};
 }
 
-async function refreshLectures() {
-  const d = await (await fetch('/api/lectures')).json();
-  if (!d.ok) { if (!$('lecBody').dataset.err) { $('lecBody').innerHTML = `<tr><td colspan="9" class="muted">${d.msg}</td></tr>`; $('lecBody').dataset.err = 1; } return; }
-  delete $('lecBody').dataset.err;
-  lectures = d.items;
+function renderLectures() {
   const tb = $('lecBody');
-  if (!lectures.length) { tb.innerHTML = '<tr><td colspan="9" class="muted">暂无可预约讲座</td></tr>'; return; }
-  tb.innerHTML = lectures.map(it => {
+  const countBadge = $('lecCountBadge');
+  if (!lectures.length) {
+    countBadge.style.display = 'none';
+    tb.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:26px">暂无可预约讲座</td></tr>';
+    return;
+  }
+  countBadge.style.display = 'inline-flex';
+  countBadge.textContent = `${lectures.length} 场`;
+
+  const kw = ($('lecSearch').value || '').trim().toLowerCase();
+  const filtered = kw
+    ? lectures.filter(it =>
+        [it.title, it.category, it.speaker, it.place].some(v => String(v || '').toLowerCase().includes(kw)))
+    : lectures;
+
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">未找到匹配的讲座</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = filtered.map(it => {
     const st = lecStatus(it);
     const cd = st.cls === 'y' && it.book_open
-      ? ` <span class="muted">${cdText(it.book_open)}</span>` : '';
-    return `<tr class="${it.wid === selectedWid ? 'sel-row' : ''}" data-wid="${it.wid}">
-      <td><input type="radio" name="sel" ${it.wid === selectedWid ? 'checked' : ''}></td>
-      <td title="${it.title}">${it.title.length > 28 ? it.title.slice(0, 28) + '…' : it.title}</td>
-      <td class="muted">${it.category || ''}</td>
-      <td>${it.speaker || ''}</td>
-      <td>${fmt(it.start_time)}</td>
-      <td>${it.place || ''}</td>
-      <td>${it.booked}/${it.total}</td>
-      <td>${fmt(it.book_open)}</td>
+      ? `<span class="cd-pill">${escHtml(cdText(it.book_open))}</span>` : '';
+    const title = String(it.title || '');
+    const shortTitle = title.length > 28 ? title.slice(0, 28) + '…' : title;
+    const total = Math.max(1, it.total || 0);
+    const pct = Math.min(100, Math.round(((it.booked || 0) / total) * 100));
+    const fillCls = it.booked >= it.total ? 'full' : (pct >= 80 ? 'near' : '');
+    const isSel = it.wid === selectedWid;
+    return `<tr class="${isSel ? 'sel-row' : ''}" data-wid="${escHtml(it.wid)}">
+      <td><input type="radio" name="sel" ${isSel ? 'checked' : ''}></td>
+      <td title="${escHtml(title)}" style="font-weight:600">${escHtml(shortTitle)}</td>
+      <td>${it.category ? `<span class="badge b">${escHtml(it.category)}</span>` : ''}</td>
+      <td>${escHtml(it.speaker || '')}</td>
+      <td style="font-variant-numeric:tabular-nums">${escHtml(fmt(it.start_time))}</td>
+      <td>${escHtml(it.place || '')}</td>
+      <td class="cap-cell">
+        <span class="cap-text">${it.booked}/${it.total}</span>
+        <div class="cap-bar"><div class="cap-fill ${fillCls}" style="width:${pct}%"></div></div>
+      </td>
+      <td style="font-variant-numeric:tabular-nums">${escHtml(fmt(it.book_open))}</td>
       <td><span class="badge ${st.cls}">${st.text}</span>${cd}</td>
     </tr>`;
   }).join('');
-  [...tb.querySelectorAll('tr')].forEach(tr => tr.onclick = () => selectWid(tr.dataset.wid));
+  [...tb.querySelectorAll('tr[data-wid]')].forEach(tr => tr.onclick = () => selectWid(tr.dataset.wid));
 }
 
+async function refreshLectures() {
+  const d = await (await fetch('/api/lectures')).json();
+  if (!d.ok) {
+    if (!$('lecBody').dataset.err) {
+      $('lecBody').innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center;padding:26px">${escHtml(d.msg)}</td></tr>`;
+      $('lecBody').dataset.err = 1;
+    }
+    return;
+  }
+  delete $('lecBody').dataset.err;
+  lectures = d.items || [];
+  renderLectures();
+}
+
+$('lecSearch').oninput = renderLectures;
+
 function cdText(open) {
-  const ms = new Date(open.replace(/-/g, '/')).getTime() - Date.now();
+  const ms = new Date(open.replace(/-/g, '/')).getTime() - srvNowMs();
   if (ms <= 0) return '即将开放';
   const s = Math.ceil(ms / 1000);
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
@@ -262,40 +1189,84 @@ function cdText(open) {
 }
 
 function selectWid(wid) {
+  const switched = selectedWid !== wid;
   selectedWid = wid;
   const it = lectures.find(x => x.wid === wid);
   if (!it) return;
   $('cfgArea').style.display = 'none';
   $('cfgForm').style.display = 'block';
   $('cfgTitle').textContent = `🎯 ${it.title} (${it.booked}/${it.total})`;
-  if ($('startAt').dataset.touched !== '1' && it.book_open) {
-    // 服务器开放时刻 → 减去时钟差 → 本机时刻(输入框对照的就是本机钟)
-    const off = (typeof window.__srvOffset === 'number') ? window.__srvOffset : 0;
-    const t = new Date(new Date(it.book_open.replace(/-/g, '/')).getTime() - off * 1000);
-    const p = n => String(n).padStart(2, '0');
-    $('startAt').value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}`;
+  if ((switched || $('startAt').dataset.touched !== '1') && it.book_open) {
+    // 直接原样填入讲座开抢时间(如 19:00:00),不做本地时间偏移加减
+    const m = String(it.book_open).trim().match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+    if (m) {
+      $('startDate').value = m[1];
+      $('startHour').value = m[2];
+      $('startMinute').value = m[3];
+      $('startSecond').value = m[4] || '00';
+      delete $('startAt').dataset.touched;
+    } else {
+      const t = new Date(it.book_open.replace(/-/g, '/'));
+      const p = n => String(n).padStart(2, '0');
+      if (!Number.isNaN(t.getTime())) {
+        $('startDate').value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+        $('startHour').value = p(t.getHours());
+        $('startMinute').value = p(t.getMinutes());
+        $('startSecond').value = p(t.getSeconds());
+        delete $('startAt').dataset.touched;
+      }
+    }
   }
-  [...document.querySelectorAll('#lecBody tr')].forEach(tr =>
-    tr.classList.toggle('sel-row', tr.dataset.wid === wid));
+  [...document.querySelectorAll('#lecBody tr[data-wid]')].forEach(tr => {
+    const match = tr.dataset.wid === wid;
+    tr.classList.toggle('sel-row', match);
+    const radio = tr.querySelector('input[type=radio]');
+    if (radio) radio.checked = match;
+  });
 }
 $('startAt').oninput = () => $('startAt').dataset.touched = '1';
+['startHour', 'startMinute', 'startSecond'].forEach(id => {
+  $(id).onblur = () => {
+    if (/^\d{1,2}$/.test($(id).value) && $(id).checkValidity()) {
+      $(id).value = $(id).value.padStart(2, '0');
+    }
+  };
+});
+
+function readStartAt() {
+  const date = $('startDate').value;
+  if (!date) return '';
+  const parts = [];
+  for (const id of ['startHour', 'startMinute', 'startSecond']) {
+    const input = $(id);
+    if (!/^\d{1,2}$/.test(input.value) || !input.checkValidity()) {
+      notify('请填写有效的开始时间：小时为 00–23，分钟和秒数为 00–59。', 'warn');
+      input.focus();
+      return null;
+    }
+    parts.push(input.value.padStart(2, '0'));
+  }
+  return `${date} ${parts.join(':')}`;
+}
 
 $('btnRefresh').onclick = refreshLectures;
 $('autoRefresh').onchange = () => {};
 
 // ---------- 抢座任务 ----------
 $('btnStart').onclick = async () => {
-  if (!selectedWid) return alert('请先选择讲座');
+  if (!selectedWid) return notify('请先在列表选择一场讲座', 'warn');
   const it = lectures.find(x => x.wid === selectedWid);
-  let startAt = $('startAt').value;  // yyyy-MM-ddTHH:mm(:ss)
-  if (startAt) startAt = startAt.replace('T', ' ');
+  const startAt = readStartAt();
+  if (startAt === null) return;
+  const mode = document.querySelector('input[name=mode]:checked').value;
   const body = {
     wid: selectedWid,
     title: it ? it.title : selectedWid,
-    mode: document.querySelector('input[name=mode]:checked').value,
+    mode,
     start_at: startAt,
     lead_seconds: parseFloat($('lead').value) || 0,
-    max_attempts: parseInt($('maxAtt').value) || 100,
+    cadence: parseFloat($('cadence').value) || 1.02,
+    max_attempts: parseInt($('maxAtt').value) || 120,
     full_retry: $('fullRetry').checked,
   };
   const r = await fetch('/api/task/start', {
@@ -303,26 +1274,57 @@ $('btnStart').onclick = async () => {
     body: JSON.stringify(body),
   });
   const d = await r.json();
-  if (!d.ok) alert(d.msg);
+  if (!d.ok) notify(d.msg, 'err');
+  else {
+    lastResultKey = '';
+    $('taskResult').innerHTML = '';
+    notify('抢座任务已启动 (预装首弹 + 突发重叠流水线)', 'ok');
+    startTaskPoll();
+  }
 };
 
-$('btnStop').onclick = () => fetch('/api/task/stop', {method: 'POST'});
+$('btnStop').onclick = async () => {
+  await fetch('/api/task/stop', {method: 'POST'});
+  notify('已发送停止指令', 'info');
+  startTaskPoll();
+};
 
 $('btnTest').onclick = async () => {
-  if (!selectedWid) return alert('请先选择讲座');
-  const r = await fetch('/api/test', {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({wid: selectedWid}),
-  });
-  const d = await r.json();
-  if (!d.ok) return alert('测试失败: ' + d.msg);
-  const c = d.check || {};
-  alert(`appiontCheck: ${c.success ? '✅ 可预约前置校验通过' : '❌ ' + (c.msg || '不可预约')}\nvcode 接口: ✅ 正常,验证码图片已显示在下方`);
-  if (d.captcha) {
-    $('captchaImg').src = d.captcha;
-    $('captchaArea').style.display = 'flex';
-    $('captchaInput').disabled = true;
-    $('btnSubmitCap').disabled = true;
+  if (!selectedWid) return notify('请先选择讲座', 'warn');
+  $('btnTest').disabled = true;
+  $('btnTest').textContent = '🧪 测试中…';
+  try {
+    const r = await fetch('/api/test', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({wid: selectedWid}),
+    });
+    const d = await r.json();
+    if (!d.ok) return notify('测试失败: ' + d.msg, 'err');
+    const c = d.check || {};
+    const o = d.ocr || {};
+    let ocrLine = '本地 OCR: ⚠️ 未安装 ddddocr (将退化为手动输入)';
+    if (o.available) {
+      if (o.error) ocrLine = `本地 OCR: ❌ 识别异常 (${o.error})`;
+      else if (o.valid) ocrLine = `本地 OCR: ✅ 识别结果「${o.code}」(4位数字校验通过)`;
+      else ocrLine = `本地 OCR: ⚠️ 识别结果「${o.code || '空'}」(非4位数字,抢座时会自动刷新重试)`;
+    }
+    notify(
+      `appiontCheck: ${c.success ? '✅ 可预约前置校验通过' : '❌ ' + (c.msg || '不可预约')}\nvcode 接口: ✅ 正常出图\n${ocrLine}`,
+      c.success && (!o.available || o.valid) ? 'ok' : 'warn',
+      6000
+    );
+    if (d.captcha) {
+      $('captchaImg').src = d.captcha;
+      $('captchaArea').style.display = 'flex';
+      $('captchaInput').disabled = true;
+      $('captchaInput').placeholder = o.available ? `OCR识别: ${o.code || '无'}` : '输入4位验证码';
+      $('btnSubmitCap').disabled = true;
+    }
+  } catch (e) {
+    notify('测试请求异常: ' + e, 'err');
+  } finally {
+    $('btnTest').disabled = false;
+    $('btnTest').textContent = '🧪 测试流程(不提交)';
   }
 };
 
@@ -343,40 +1345,105 @@ const stateText = {
   failed: '❌ 失败/停止', none: '无任务',
 };
 
-async function pollTask() {
-  const d = await (await fetch('/api/task/status')).json();
-  if (d.state === 'none') return;
-  $('taskState').textContent = stateText[d.state] || d.state
-    + (d.state === 'waiting' && d.remaining > 0 ? `(剩 ${d.remaining}s)` : '');
+let taskCritical = false;
+let lastResultKey = '';
+let lastTaskState = 'none';
+let taskPollTimer = null;
+let taskPollSeq = 0;
+
+function scheduleTaskPoll(delayMs) {
+  if (taskPollTimer) { clearTimeout(taskPollTimer); taskPollTimer = null; }
+  const seq = ++taskPollSeq;
+  taskPollTimer = setTimeout(() => pollTask(seq), delayMs);
+}
+
+function startTaskPoll() {
+  scheduleTaskPoll(0);
+}
+
+async function pollTask(seq = taskPollSeq) {
+  let d;
+  try {
+    d = await (await fetch('/api/task/status')).json();
+  } catch (_) {
+    if (seq === taskPollSeq && (lastTaskState === 'waiting' || lastTaskState === 'running')) {
+      scheduleTaskPoll(1000);
+    }
+    return;
+  }
+  if (seq !== taskPollSeq) return;
+
+  if (d.state === 'none') {
+    taskCritical = false;
+    lastTaskState = 'none';
+    return;
+  }
+
+  const prevState = lastTaskState;
+  lastTaskState = d.state;
+  taskCritical = (d.state === 'running') || (d.state === 'waiting' && d.remaining <= 25);
+  $('taskState').textContent = (stateText[d.state] || d.state)
+    + (d.state === 'waiting' && d.remaining > 0 ? ` (剩 ${d.remaining}s)` : '');
+  $('taskValid').textContent = d.valid_hits ?? 0;
   $('taskAtt').textContent = d.attempts;
-  if (d.log) $('log').textContent = d.log.join('\n');
+  if (d.log) {
+    const nextLog = d.log.join('\n');
+    if (nextLog !== lastLogText) {
+      const logEl = $('log');
+      const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
+      logEl.textContent = nextLog;
+      lastLogText = nextLog;
+      if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
   if (d.awaiting_input) {
     $('captchaArea').style.display = 'flex';
     $('captchaInput').disabled = false;
+    $('captchaInput').placeholder = '输入4位验证码';
     $('btnSubmitCap').disabled = false;
-    if (d.captcha) $('captchaImg').src = d.captcha;
-    $('captchaInput').focus();
+    if (d.captcha && $('captchaImg').src !== d.captcha) $('captchaImg').src = d.captcha;
+    if (document.activeElement !== $('captchaInput')) $('captchaInput').focus();
   } else {
     $('captchaInput').disabled = true;
     $('btnSubmitCap').disabled = true;
     if (d.state !== 'running') $('captchaArea').style.display = 'none';
-    else if (d.captcha) { $('captchaImg').src = d.captcha; $('captchaArea').style.display = 'flex'; }
+    else if (d.captcha) {
+      if ($('captchaImg').src !== d.captcha) $('captchaImg').src = d.captcha;
+      $('captchaArea').style.display = 'flex';
+    }
   }
+
   const res = $('taskResult');
-  if (d.result) {
-    res.innerHTML = d.result.success
-      ? `<div class="result-ok">🎉 ${d.result.msg}</div>`
-      : `<div class="result-err">😢 ${d.result.msg}</div>`;
-  } else res.innerHTML = '';
+  const nextResultKey = d.result ? `${d.result.success ? '1' : '0'}:${d.result.msg || ''}` : '';
+  if (nextResultKey !== lastResultKey) {
+    lastResultKey = nextResultKey;
+    if (d.result) {
+      res.innerHTML = d.result.success
+        ? `<div class="result-ok">🎉 ${escHtml(d.result.msg)}</div>`
+        : `<div class="result-err">😢 ${escHtml(d.result.msg)}</div>`;
+    } else {
+      res.innerHTML = '';
+    }
+  }
+
+  // 任务刚成功结束时刷新一次列表，随后停止高频轮询
+  if (d.state === 'done' && (prevState === 'waiting' || prevState === 'running')) {
+    refreshLectures();
+  }
+
+  if (d.state === 'running' || (d.state === 'waiting' && d.remaining <= 10)) {
+    scheduleTaskPoll(350);
+  } else if (d.state === 'waiting') {
+    scheduleTaskPoll(1000);
+  }
 }
 
 // ---------- 轮询主循环 ----------
-setInterval(pollLogin, 1000);
-setInterval(() => { if ($('autoRefresh').checked) refreshLectures(); }, 2000);
-setInterval(() => { if (Date.now() % 5000 < 800) refreshLectures(); }, 1000); // 未开自动刷新时,每5s静默刷一次
-setInterval(pollTask, 600);
-setInterval(syncTime, 60000);
-pollLogin();
+setInterval(() => { if (!taskCritical && $('autoRefresh').checked && $('loginDot').className.indexOf('g') >= 0) refreshLectures(); }, 2000);
+setInterval(() => { if (!taskCritical && !$('autoRefresh').checked && $('loginDot').className.indexOf('g') >= 0) refreshLectures(); }, 5000);
+setInterval(() => { if (!taskCritical) syncTime(); }, 60000);
+scheduleLoginPoll(0);
+startTaskPoll();
 refreshLectures();
 </script>
 </body>

@@ -1,6 +1,8 @@
 # ===== 敏感数据(严禁上传)=====
-# 登录会话 Cookie(个人登录凭证)
+# 登录会话 Cookie 与可信设备指纹(个人登录凭证)
 session_cookies.json
+device_trust.json
+.browser_profile/
 # 调试脚本与抓包数据(含个人账号信息)
 agent-tools/
 
