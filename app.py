@@ -1604,7 +1604,7 @@ class TaskStart(BaseModel):
     title: str = ""
     mode: str = "manual"          # manual | auto
     start_at: str = ""            # "YYYY-MM-DD HH:mm[:ss]" 服务器时间,空=立即
-    lead_seconds: float = 0.0
+    lead_seconds: float = 0.02
     max_attempts: int = 120
     full_retry: bool = False
     cadence: float = 1.02         # 稳态流水线发包节拍(秒)

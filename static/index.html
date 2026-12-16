@@ -897,7 +897,7 @@
       </div>
       <div class="row" style="margin-bottom:12px">
         <label for="lead">提前量(s)</label>
-        <input type="text" id="lead" value="0" size="4" title="默认 0 秒准点触发(借网络单程延迟正好落在 0.01~0.08s 开放窗口，避免首弹过早打在未开放)">
+        <input type="text" id="lead" value="0.02" size="4" title="默认提前 0.02 秒触发(抵消本地发包与网络单程延迟，让首弹恰落在开放窗口)">
         <label for="cadence">流水线节拍(s)</label>
         <input type="text" id="cadence" value="1.02" size="5" title="实测东大服务端限流恢复速率为 1.00s/发(前3发自动 0.62s 突发冲锋)，1.02s 可 100% 满速穿透且不触发频繁封锁">
         <label for="maxAtt">最大尝试</label>
@@ -1264,7 +1264,7 @@ $('btnStart').onclick = async () => {
     title: it ? it.title : selectedWid,
     mode,
     start_at: startAt,
-    lead_seconds: parseFloat($('lead').value) || 0,
+    lead_seconds: Number.isFinite(parseFloat($('lead').value)) ? parseFloat($('lead').value) : 0.02,
     cadence: parseFloat($('cadence').value) || 1.02,
     max_attempts: parseInt($('maxAtt').value) || 120,
     full_retry: $('fullRetry').checked,
